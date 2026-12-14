@@ -1,6 +1,6 @@
 // Service worker: deja la app andando sin internet.
 // Cuando cambies index.html, subí el número de versión para que los celulares bajen lo nuevo.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'calc-pasteleria-' + VERSION;
 const SHELL = [
   './', './index.html', './manifest.webmanifest',

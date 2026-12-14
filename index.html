@@ -160,6 +160,60 @@
 
   .card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 16px 18px; margin-bottom:22px;}
   footer{text-align:center; color:var(--ink-soft); font-size:12px; margin-top:20px;}
+  .mini-sum{display:none;}
+
+  /* ===== Celular: todo en una columna, sin deslizar de costado ===== */
+  @media (max-width:700px){
+    .top{padding-bottom:10px;}
+    .top h1{font-size:20px;}
+    .wrap{padding:12px 10px 40px;}
+    .recipe-bar .inner{padding:8px 10px; gap:6px;}
+    .bar-btn{padding:8px 10px; font-size:13px;}
+    .save-state{font-size:12px;}
+    .mini-sum{display:flex; width:100%; justify-content:space-between; gap:8px; font-size:13.5px; padding-top:6px; border-top:1px solid var(--line);}
+    .mini-sum b{font-family:'Poppins',sans-serif; color:var(--pink-dark);}
+
+    /* evita que el iPhone haga zoom al tocar un campo */
+    input[type=text], input[type=number], input[type=search], select{font-size:16px !important;}
+
+    .info-grid{gap:14px; margin-bottom:16px;}
+    .img-drop{aspect-ratio:auto; height:150px;}
+    .stat-table td.lbl{font-size:14px;}
+    .card{padding:12px; margin-bottom:14px;}
+    h2.section{font-size:17px;}
+    .add-btn{width:100%; padding:10px; font-size:14px;}
+
+    /* Filas de las planillas → tarjetas */
+    table.grid-table{min-width:0;}
+    table.grid-table thead{display:none;}
+    table.grid-table, table.grid-table tbody{display:block;}
+    table.grid-table tbody tr{
+      display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; position:relative;
+      padding:10px; margin-bottom:10px; border:1px solid var(--line); border-radius:10px; background:#fff !important;
+    }
+    table.grid-table td{display:block; padding:0; border:none;}
+    table.grid-table td[data-label]::before{
+      content:attr(data-label); display:block; margin-bottom:3px;
+      font-family:'Poppins',sans-serif; font-weight:600; font-size:11.5px; color:var(--ink-soft);
+    }
+    table.grid-table td.c-full{grid-column:1 / -1; padding-right:38px;}
+    table.grid-table td.c-hide{display:none;}
+    table.grid-table td input, table.grid-table td select{background:var(--pink-light); border:1px solid var(--line); padding:8px; border-radius:6px;}
+    table.grid-table td.num-out{text-align:left; padding:0; font-size:16px; align-self:end;}
+    table.grid-table td.num-out::before{font-weight:600;}
+    table.grid-table td.rm-cell{position:absolute; top:4px; right:4px;}
+    .rm-btn{font-size:26px; padding:4px 8px;}
+
+    table.price-table{font-size:14px; margin-bottom:6px;}
+    table.price-table th{font-size:11.5px; padding:7px 4px;}
+    table.price-table td{padding:6px 4px;}
+    table.price-table td input{width:64px; background:var(--pink-light); border-color:var(--line);}
+    table.comp-table{font-size:14px;}
+
+    .rec-item{flex-wrap:wrap;}
+    .rec-info{flex:1 1 calc(100% - 60px);}
+    .rec-act{flex:1; padding:8px 10px; font-size:13px;}
+  }
 </style>
 </head>
 <body>
@@ -171,6 +225,7 @@
   <button class="bar-btn" id="btnDuplicar">Duplicar</button>
   <button class="bar-btn" id="installBtn">⬇ Instalar app</button>
   <span class="save-state" id="saveState">Cargando…</span>
+  <div class="mini-sum"><span>Costo x u.: <b id="miniCosto">$0</b></span><span>Contado: <b id="miniPrecio">$0</b></span></div>
 </div></div>
 
 <div class="wrap">
@@ -495,14 +550,14 @@ function renderIngredients(){
     const tr = document.createElement('tr');
     const costoReal = (ing.costo||0) * (ing.cant||0);
     tr.innerHTML = `
-      <td><input type="text" value="${esc(ing.name)}" data-i="${i}" data-f="name" class="ing-in" list="ingredientesComunes"></td>
-      <td><select data-i="${i}" data-f="tipo" class="ing-in">
+      <td class="c-full" data-label="Ingrediente"><input type="text" value="${esc(ing.name)}" data-i="${i}" data-f="name" class="ing-in" list="ingredientesComunes"></td>
+      <td data-label="Tipo"><select data-i="${i}" data-f="tipo" class="ing-in">
         ${tipos.map(t=>`<option value="${t}" ${t===ing.tipo?'selected':''}>${t}</option>`).join('')}
       </select></td>
-      <td style="text-align:center; color:var(--ink-soft);">ARS</td>
-      <td><input type="number" inputmode="decimal" value="${esc(ing.costo)}" min="0" step="0.01" data-i="${i}" data-f="costo" class="ing-in"></td>
-      <td><input type="number" inputmode="decimal" value="${esc(ing.cant)}" min="0" step="1" data-i="${i}" data-f="cant" class="ing-in"></td>
-      <td class="num-out">${fmt(costoReal)}</td>
+      <td class="c-hide" style="text-align:center; color:var(--ink-soft);">ARS</td>
+      <td data-label="Costo unit. ($)"><input type="number" inputmode="decimal" value="${esc(ing.costo)}" min="0" step="0.01" data-i="${i}" data-f="costo" class="ing-in"></td>
+      <td data-label="Cant. utilizada"><input type="number" inputmode="decimal" value="${esc(ing.cant)}" min="0" step="1" data-i="${i}" data-f="cant" class="ing-in"></td>
+      <td class="num-out" data-label="Costo real">${fmt(costoReal)}</td>
       <td class="rm-cell"><button class="rm-btn" data-i="${i}" aria-label="Quitar">×</button></td>
     `;
     body.appendChild(tr);
@@ -533,10 +588,10 @@ function renderFijos(){
     const tr = document.createElement('tr');
     const total = (f.costo||0) * (f.cant||0);
     tr.innerHTML = `
-      <td><input type="text" value="${esc(f.concepto)}" data-i="${i}" data-f="concepto" class="fijo-in" list="fijosComunes"></td>
-      <td><input type="number" inputmode="decimal" value="${esc(f.cant)}" min="0" step="0.25" data-i="${i}" data-f="cant" class="fijo-in"></td>
-      <td><input type="number" inputmode="decimal" value="${esc(f.costo)}" min="0" step="50" data-i="${i}" data-f="costo" class="fijo-in"></td>
-      <td class="num-out">${fmt(total)}</td>
+      <td class="c-full" data-label="Concepto"><input type="text" value="${esc(f.concepto)}" data-i="${i}" data-f="concepto" class="fijo-in" list="fijosComunes"></td>
+      <td data-label="Cantidad (ej: horas)"><input type="number" inputmode="decimal" value="${esc(f.cant)}" min="0" step="0.25" data-i="${i}" data-f="cant" class="fijo-in"></td>
+      <td data-label="Costo unit. (ej: $/hora)"><input type="number" inputmode="decimal" value="${esc(f.costo)}" min="0" step="50" data-i="${i}" data-f="costo" class="fijo-in"></td>
+      <td class="num-out c-full" data-label="Total">${fmt(total)}</td>
       <td class="rm-cell"><button class="rm-btn" data-i="${i}" aria-label="Quitar">×</button></td>
     `;
     body.appendChild(tr);
@@ -566,10 +621,10 @@ function renderPackaging(){
     const tr = document.createElement('tr');
     const perUnit = (p.costo||0) / (p.cubre || 1);
     tr.innerHTML = `
-      <td><input type="text" value="${esc(p.concepto)}" data-i="${i}" data-f="concepto" class="pack-in" list="packagingComunes"></td>
-      <td><input type="number" inputmode="decimal" value="${esc(p.costo)}" min="0" step="10" data-i="${i}" data-f="costo" class="pack-in"></td>
-      <td><input type="number" inputmode="numeric" value="${esc(p.cubre)}" min="1" step="1" data-i="${i}" data-f="cubre" class="pack-in"></td>
-      <td class="num-out">${fmt(perUnit)}</td>
+      <td class="c-full" data-label="Concepto"><input type="text" value="${esc(p.concepto)}" data-i="${i}" data-f="concepto" class="pack-in" list="packagingComunes"></td>
+      <td data-label="Costo unitario"><input type="number" inputmode="decimal" value="${esc(p.costo)}" min="0" step="10" data-i="${i}" data-f="costo" class="pack-in"></td>
+      <td data-label="Unidades que cubre"><input type="number" inputmode="numeric" value="${esc(p.cubre)}" min="1" step="1" data-i="${i}" data-f="cubre" class="pack-in"></td>
+      <td class="num-out c-full" data-label="Costo por unidad">${fmt(perUnit)}</td>
       <td class="rm-cell"><button class="rm-btn" data-i="${i}" aria-label="Quitar">×</button></td>
     `;
     body.appendChild(tr);
@@ -657,6 +712,8 @@ function calculate(){
   updatePriceTable(costoUnitario);
   const precioContado = costoUnitario * (1 + ((current.channels[0]||{}).pct||0)/100);
   renderComposition(materiaPrima, costoFijo, gastosExtras, packaging, precioContado, unidades);
+  $('miniCosto').textContent = fmt(costoUnitario);
+  $('miniPrecio').textContent = fmt(precioContado);
   scheduleSave();
 }
 
